@@ -458,6 +458,7 @@ lxb_html_tokenizer_state_tag_open(lxb_html_tokenizer_t *tkz,
         tkz->state = lxb_html_tokenizer_state_markup_declaration_open;
 
         lxb_html_tokenizer_state_token_emit_text_not_empty_m(tkz, end);
+        lxb_html_tokenizer_state_token_set_begin(tkz, data + 1);
 
         return (data + 1);
     }
@@ -1584,7 +1585,7 @@ lxb_html_tokenizer_state_markup_declaration_cdata(lxb_html_tokenizer_t *tkz,
                                                   const lxb_char_t *end)
 {
     const lxb_char_t *pos;
-    pos = lexbor_str_data_ncasecmp_first(tkz->markup, data, (end - data));
+    pos = lexbor_str_data_ncmp_first(tkz->markup, data, (end - data));
 
     if (pos == NULL) {
         lxb_html_tokenizer_error_add(tkz->parse_errors, data,
@@ -1604,14 +1605,14 @@ lxb_html_tokenizer_state_markup_declaration_cdata(lxb_html_tokenizer_t *tkz,
             return data;
         }
 
-        lxb_html_tokenizer_state_append_m(tkz, "[CDATA", 6);
-
         lxb_html_tokenizer_error_add(tkz->parse_errors, data,
                                      LXB_HTML_TOKENIZER_ERROR_CDINHTCO);
 
         tkz->state = lxb_html_tokenizer_state_bogus_comment_before;
         return data;
     }
+
+    lxb_html_tokenizer_state_append_m(tkz, data, (end - data));
 
     tkz->markup = pos;
 
@@ -2255,14 +2256,22 @@ done:
     size = tkz->pos - start;
     tail_size = tkz->pos - &tkz->start[tkz->entity_end] - 1;
 
-    if (tail_size != 0) {
-        if ((size + tail_size) + start > tkz->end) {
-            if (lxb_html_tokenizer_temp_realloc(tkz, size) != LXB_STATUS_OK) {
-                return end;
-            }
-            start = &tkz->start[tkz->entity_start];
+    /*
+     * The decoded value is written in place and the trailing characters are
+     * shifted to sit right after it, so the final length is value_len plus
+     * tail_size.  The value can be longer than the entity text already in the
+     * buffer (&nGt; and &nLt; are five bytes and decode to six), hence the
+     * room must be checked for every reference, not only when a tail follows.
+     */
+    if (start + (tkz->entity_match->value_len + tail_size) > tkz->end) {
+        if (lxb_html_tokenizer_temp_realloc(tkz, size) != LXB_STATUS_OK) {
+            return end;
         }
 
+        start = &tkz->start[tkz->entity_start];
+    }
+
+    if (tail_size != 0) {
         memmove(start + tkz->entity_match->value_len,
                 tkz->pos - tail_size, tail_size);
     }

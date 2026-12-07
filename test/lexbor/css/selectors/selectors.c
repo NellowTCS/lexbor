@@ -273,6 +273,16 @@ static const lxb_test_entry_t selectors_list[] =
      "",
      lxb_css_selectors_parse},
 
+    {":current(div)",
+     ":current(div)",
+     "",
+     lxb_css_selectors_parse},
+
+    {"p:current( div,#hash,.class )",
+     "p:current(div, #hash, .class)",
+     "",
+     lxb_css_selectors_parse},
+
     {":not()",
      "",
      "Syntax error. Selectors. Pseudo function can't be empty: not()",
@@ -694,6 +704,47 @@ static const lxb_test_entry_t selectors_list[] =
      "Syntax error. Selectors. Pseudo function can't be empty: nth-child()",
      lxb_css_selectors_parse},
 
+    {":nth-child(2n x)",
+     "",
+     "Syntax error. Selectors. Unexpected token: x\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: nth-child()",
+     lxb_css_selectors_parse},
+
+    {":nth-last-child(2n+1 2)",
+     "",
+     "Syntax error. Selectors. Unexpected token: 2\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: nth-last-child()",
+     lxb_css_selectors_parse},
+
+    {":nth-child(2n xof a)",
+     "",
+     "Syntax error. Selectors. Unexpected token: xof\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: nth-child()",
+     lxb_css_selectors_parse},
+
+    {":nth-of-type(2n x)",
+     "",
+     "Syntax error. Selectors. Unexpected token: x\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: nth-of-type()",
+     lxb_css_selectors_parse},
+
+    {":nth-last-of-type(odd odd)",
+     "",
+     "Syntax error. Selectors. Unexpected token: odd\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: nth-last-of-type()",
+     lxb_css_selectors_parse},
+
+    {":is(:nth-child(2n x), a)",
+     ":is(a)",
+     "Syntax error. Selectors. Unexpected token: x\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: nth-child()",
+     lxb_css_selectors_parse},
+
+    {":nth-child( 2n+1 ):nth-of-type( even )",
+     ":nth-child(odd):nth-of-type(even)",
+     "",
+     lxb_css_selectors_parse},
+
     /* Block. */
 
     {":has(:not(div, {}, .class), #hash)",
@@ -939,12 +990,14 @@ static const lxb_test_entry_t selectors_list[] =
 
     {":lexbor-contains(abc s)",
      "",
-     "Syntax error. Selectors. Unexpected token: s",
+     "Syntax error. Selectors. Unexpected token: s\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
      lxb_css_selectors_parse_simple_list},
 
     {":lexbor-contains(12345)",
      "",
-     "Syntax error. Selectors. Unexpected token: 12345",
+     "Syntax error. Selectors. Unexpected token: 12345\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
      lxb_css_selectors_parse_simple_list},
 
     {":lexbor-contains(\""
@@ -979,6 +1032,75 @@ static const lxb_test_entry_t selectors_list[] =
      "\")",
      "",
      lxb_css_selectors_parse_simple_list},
+
+    {":lexbor-contains(13608548869340022413\"C\" i)i)",
+     "",
+     "Syntax error. Selectors. Unexpected token: 13608548869340023000\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
+
+    {":lexbor-contains(1))",
+     "",
+     "Syntax error. Selectors. Unexpected token: 1\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
+
+    {":lexbor-contains(abc s))",
+     "",
+     "Syntax error. Selectors. Unexpected token: s\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
+
+    {":is():lexbor-contains(",
+     "",
+     "Syntax error. Selectors. Pseudo function can't be empty: is()\n"
+     "Syntax error. Selectors. Unexpected token: END\n"
+     "Syntax error. Selectors. End Of File in pseudo function\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
+
+    {":lexbor-contains(1):is(a)",
+     "",
+     "Syntax error. Selectors. Unexpected token: 1\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
+
+    {":nth-child(x):is(a)",
+     "",
+     "Syntax error. Selectors. Unexpected token: x\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: nth-child()",
+     lxb_css_selectors_parse},
+
+    {":is(:nth-child(x))",
+     "",
+     "Syntax error. Selectors. Unexpected token: x\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: nth-child()\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: is()",
+     lxb_css_selectors_parse},
+
+    {":lexbor-contains(abc s):where(a)",
+     "",
+     "Syntax error. Selectors. Unexpected token: s\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
+
+    {":is(:lexbor-contains(1), a)",
+     ":is(a)",
+     "Syntax error. Selectors. Unexpected token: 1\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
+
+    {":where(:lexbor-contains(abc s), a)",
+     ":where(a)",
+     "Syntax error. Selectors. Unexpected token: s\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
+
+    {":is(a, :lexbor-contains(\"abc\" i x))",
+     ":is(a)",
+     "Syntax error. Selectors. Unexpected token: x\n"
+     "Syntax error. Selectors. Pseudo function can't be empty: lexbor-contains()",
+     lxb_css_selectors_parse},
 };
 
 
@@ -1016,6 +1138,15 @@ TEST_BEGIN(lexbor_selectors_list)
         list = selectors_list[i].handler(parser, (lxb_char_t *)
                                          test, strlen(test));
 
+        if (*need == '\0') {
+            test_eq(list, NULL);
+            test_eq(parser->status, LXB_STATUS_ERROR_UNEXPECTED_DATA);
+        }
+        else {
+            test_ne(list, NULL);
+            test_eq(parser->status, LXB_STATUS_OK);
+        }
+
         have = (char *) lxb_css_selector_serialize_list_chain_char(list, NULL);
         test_eq_str(have, need);
 
@@ -1052,6 +1183,7 @@ TEST_BEGIN(lexbor_selectors_destroy_memory)
         {":hover"},
         {":not(.class)"},
         {":where(.class)"},
+        {":current(.class, div)"},
         {":nth-child(2n+1 of .class)"},
         {":lexbor-contains(A)"},
         {":lexbor-contains(\"A\" i)"}
@@ -1079,6 +1211,7 @@ TEST_BEGIN(lexbor_selectors_destroy_memory)
                                            (const lxb_char_t *) entries[i].selector,
                                            strlen(entries[i].selector));
             test_ne(list, NULL);
+            test_eq(parser->status, LXB_STATUS_OK);
 
             lxb_css_selector_list_destroy(list);
             test_eq(lexbor_mraw_reference_count(memory->mraw), 0);
@@ -1092,6 +1225,97 @@ TEST_BEGIN(lexbor_selectors_destroy_memory)
 }
 TEST_END
 
+TEST_BEGIN(lexbor_selectors_failed_memory)
+{
+    lxb_status_t status;
+    lxb_css_parser_t *parser;
+    lxb_css_memory_t *memory;
+    lxb_css_selector_list_t *list;
+
+    static const lxb_test_destroy_entry_t entries[] = {
+        {":lexbor-contains(1)"},
+        {":lexbor-contains(abc s)"},
+        {":lexbor-contains(1))"},
+        {":lexbor-contains(1):is(a)"},
+        {"a, :lexbor-contains(\"abc\" i x)"},
+        {":nth-child(x):is(a)"},
+        {":is(:nth-child(x))"}
+    };
+
+    size_t entries_length = sizeof(entries) / sizeof(lxb_test_destroy_entry_t);
+
+    memory = lxb_css_memory_create();
+    status = lxb_css_memory_init(memory, 128);
+    test_eq(status, LXB_STATUS_OK);
+
+    parser = lxb_css_parser_create();
+    status = lxb_css_parser_init(parser, NULL);
+    test_eq(status, LXB_STATUS_OK);
+
+    lxb_css_parser_memory_set(parser, memory);
+
+    for (unsigned i = 0; i < entries_length; i++) {
+        for (unsigned j = 0; j < 3; j++) {
+            list = lxb_css_selectors_parse(parser,
+                                           (const lxb_char_t *) entries[i].selector,
+                                           strlen(entries[i].selector));
+            test_eq(list, NULL);
+            test_eq(parser->status, LXB_STATUS_ERROR_UNEXPECTED_DATA);
+            test_eq(lexbor_mraw_reference_count(memory->mraw), 0);
+
+            lxb_css_parser_erase(parser);
+        }
+    }
+
+    (void) lxb_css_parser_destroy(parser, true);
+    (void) lxb_css_memory_destroy(memory, true);
+}
+TEST_END
+
+TEST_BEGIN(lexbor_selectors_own_memory)
+{
+    lxb_char_t *have;
+    lxb_status_t status;
+    lxb_css_parser_t *parser;
+    lxb_css_selector_list_t *first, *second;
+
+    parser = lxb_css_parser_create();
+    status = lxb_css_parser_init(parser, NULL);
+    test_eq(status, LXB_STATUS_OK);
+
+    first = lxb_css_selectors_parse(parser, (const lxb_char_t *) "a > b", 5);
+    test_ne(first, NULL);
+
+    second = lxb_css_selectors_parse(parser, (const lxb_char_t *) ".c", 2);
+    test_ne(second, NULL);
+    test_ne(first->memory, second->memory);
+
+    lxb_css_selector_list_destroy_memory(first);
+
+    have = lxb_css_selector_serialize_list_chain_char(second, NULL);
+    test_eq_str(have, ".c");
+    lexbor_free(have);
+
+    lxb_css_selector_list_destroy_memory(second);
+
+    first = lxb_css_selectors_parse(parser, (const lxb_char_t *) "#d", 2);
+    test_ne(first, NULL);
+
+    lxb_css_selector_list_destroy_memory(first);
+
+    second = lxb_css_selectors_parse(parser, (const lxb_char_t *) "e f", 3);
+    test_ne(second, NULL);
+
+    have = lxb_css_selector_serialize_list_chain_char(second, NULL);
+    test_eq_str(have, "e f");
+    lexbor_free(have);
+
+    lxb_css_selector_list_destroy_memory(second);
+
+    (void) lxb_css_parser_destroy(parser, true);
+}
+TEST_END
+
 int
 main(int argc, const char * argv[])
 {
@@ -1099,6 +1323,8 @@ main(int argc, const char * argv[])
 
     TEST_ADD(lexbor_selectors_list);
     TEST_ADD(lexbor_selectors_destroy_memory);
+    TEST_ADD(lexbor_selectors_failed_memory);
+    TEST_ADD(lexbor_selectors_own_memory);
 
     TEST_RUN("lexbor/css/selectors/selectors");
     TEST_RELEASE();

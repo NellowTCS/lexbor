@@ -838,7 +838,6 @@ lxb_encoding_decode_iso_2022_jp(lxb_encoding_decode_t *ctx,
                 }
 
                 LXB_ENCODING_DECODE_ERROR_BEGIN {
-                    iso->prepand = 0x01;
                     ctx->have_error = true;
                 }
                 LXB_ENCODING_DECODE_ERROR_END();
@@ -861,7 +860,6 @@ lxb_encoding_decode_iso_2022_jp(lxb_encoding_decode_t *ctx,
                 iso->state = ctx->u.iso_2022_jp.out_state;
 
                 LXB_ENCODING_DECODE_ERROR_BEGIN {
-                    iso->prepand = 0x01;
                     ctx->have_error = true;
                 }
                 LXB_ENCODING_DECODE_ERROR_END();
@@ -940,6 +938,68 @@ lxb_encoding_decode_iso_2022_jp(lxb_encoding_decode_t *ctx,
 
 #undef LXB_ENCODING_DECODE_ISO_2022_JP_OK
 #undef LXB_ENCODING_DECODE_ISO_2022_JP_CONTINUE
+}
+
+lxb_status_t
+lxb_encoding_decode_iso_2022_jp_eof(lxb_encoding_decode_t *ctx)
+{
+    lxb_char_t byte;
+    lxb_status_t status;
+    const lxb_char_t *data;
+    lxb_encoding_ctx_2022_jp_t *iso = &ctx->u.iso_2022_jp;
+
+    do {
+        switch (iso->state) {
+            case LXB_ENCODING_DECODE_2022_JP_TRAIL:
+                LXB_ENCODING_DECODE_ERROR(ctx);
+
+                iso->state = LXB_ENCODING_DECODE_2022_JP_LEAD;
+
+                break;
+
+            case LXB_ENCODING_DECODE_2022_JP_ESCAPE_START:
+                LXB_ENCODING_DECODE_ERROR(ctx);
+
+                iso->out_flag = false;
+                iso->state = iso->out_state;
+
+                break;
+
+            case LXB_ENCODING_DECODE_2022_JP_ESCAPE:
+                LXB_ENCODING_DECODE_ERROR(ctx);
+
+                iso->prepand = iso->lead;
+                iso->lead = 0x00;
+
+                iso->out_flag = false;
+                iso->state = iso->out_state;
+
+                break;
+
+            default:
+                if (iso->prepand == 0x00) {
+                    return LXB_STATUS_OK;
+                }
+
+                byte = iso->prepand;
+                data = &byte;
+
+                iso->prepand = 0x00;
+
+                status = lxb_encoding_decode_iso_2022_jp(ctx, &data, &byte + 1);
+
+                if (data == &byte) {
+                    iso->prepand = byte;
+                }
+
+                if (status != LXB_STATUS_OK && status != LXB_STATUS_CONTINUE) {
+                    return status;
+                }
+
+                break;
+        }
+    }
+    while (true);
 }
 
 lxb_status_t
@@ -1502,7 +1562,7 @@ lxb_encoding_decode_gb18030_range(uint32_t index)
      * Pointer greater than 39419 and less than 189000,
      * or pointer is greater than 1237575
      */
-    if ((unsigned) (index - 39419) < (189000 - 39419)
+    if ((unsigned) (index - 39420) < (189000 - 39420)
         || index > 1237575)
     {
         return LXB_ENCODING_ERROR_CODEPOINT;
@@ -1753,8 +1813,6 @@ lxb_encoding_decode_gb18030(lxb_encoding_decode_t *ctx,
 
         /* Range 0x30 to 0x39, inclusive */
         if ((unsigned) (**data - 0x30) > (0x39 - 0x30)) {
-            ctx->prepend = true;
-
             LXB_ENCODING_DECODE_ERROR_BEGIN {
                 ctx->prepend = true;
                 ctx->have_error = true;
@@ -1801,7 +1859,9 @@ lxb_encoding_decode_gb18030(lxb_encoding_decode_t *ctx,
         ctx->codepoint =  lxb_encoding_decode_gb18030_range(pointer);
 
         if (ctx->codepoint == LXB_ENCODING_ERROR_CODEPOINT) {
-            LXB_ENCODING_DECODE_ERROR_BEGIN {}
+            LXB_ENCODING_DECODE_ERROR_BEGIN {
+                ctx->have_error = true;
+            }
             LXB_ENCODING_DECODE_ERROR_END();
 
             continue;
